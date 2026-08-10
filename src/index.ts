@@ -1,10 +1,12 @@
 import { Elysia, t } from "elysia";
 import { db } from "./db";
 import { users } from "./db/schema";
+import { usersRoute } from "./routes/users-route";
 
 const port = Number(process.env.PORT) || 3000;
 
 const app = new Elysia()
+  .use(usersRoute)
   .get("/", () => {
     return {
       status: "success",
@@ -21,31 +23,6 @@ const app = new Elysia()
       return { status: "error", message: error.message || "Gagal mengambil data users" };
     }
   })
-  .post(
-    "/users",
-    async ({ body, set }) => {
-      try {
-        const [result] = await db.insert(users).values({
-          name: body.name,
-          email: body.email,
-        });
-        return {
-          status: "success",
-          message: "User berhasil dibuat",
-          data: { id: result.insertId, name: body.name, email: body.email },
-        };
-      } catch (error: any) {
-        set.status = 500;
-        return { status: "error", message: error.message || "Gagal membuat user" };
-      }
-    },
-    {
-      body: t.Object({
-        name: t.String(),
-        email: t.String(),
-      }),
-    }
-  )
   .listen(port);
 
 console.log(`🚀 Server ElysiaJS berjalan di ${app.server?.hostname}:${app.server?.port}`);
